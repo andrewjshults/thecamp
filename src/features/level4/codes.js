@@ -8,7 +8,8 @@
 // keypad closes and it's a fight.
 //
 // Each camper has their own codes (`doorCodes`, saved per camper): 3 letters
-// and numbers, made up the first time they're needed. You get them from the
+// and numbers, made up the first time they're needed, and new ones each time
+// you come to the level (below: `doorCodesLevel`). You get them from the
 // code keeper in the Safe Zone: a hotspot with a `codeKeeper` object opens
 // #codeKeeperModal (state CODE_KEEPER), one button per lock:
 // (it can also have its own `greeting`, `hurry` and `beep`: see docs/level-five.md)
@@ -45,6 +46,54 @@ function codeFor(lockId) {
   }
   return doorCodes[lockId];
 }
+// ---------- New codes on every trip to a level ----------
+// The codes belong to the level you're on (`doorCodesLevel`, saved with
+// them). Arriving on a map of another level forgets them, so coming back (or
+// going up to the next camp) makes new random ones, and you have to ask the
+// code finder again. Resuming a save on the same level keeps them.
+// Rooms with doors from more than one level (the bank, the castle, the throne
+// room) don't count as any level: popping into the bank from the Fourth Camp
+// doesn't change its codes.
+let doorCodesLevel = null;
+registerSaveField('doorCodesLevel', {
+  save: () => doorCodesLevel,
+  load: s => { doorCodesLevel = Number.isInteger(s && s.doorCodesLevel) ? s.doorCodesLevel : null; }
+});
+
+// { levels: mapLevels(), shared: Set of rooms with doors from more than one level }, worked out once
+let codeLevelsPromise = null;
+function codeLevels() {
+  if (!codeLevelsPromise) {
+    codeLevelsPromise = crawlMapConfigs().then(configs => {
+      const levels = mapLevels(configs), doorsFrom = {};
+      for (const [path, cfg] of Object.entries(configs)) {
+        for (const h of (cfg && cfg.hotspots) || []) {
+          if (h.targetMap) (doorsFrom[h.targetMap] || (doorsFrom[h.targetMap] = new Set())).add(levelOfMap(levels, path));
+        }
+      }
+      const shared = new Set(Object.keys(doorsFrom).filter(p => doorsFrom[p].size > 1));
+      return { levels, shared };
+    });
+    codeLevelsPromise.catch(() => { codeLevelsPromise = null; });
+  }
+  return codeLevelsPromise;
+}
+onGameEvent('playStart', () => { codeLevels().catch(() => {}); });   // ready before the first door
+
+onGameEvent('mapArrive', () => {
+  const path = currentMapPath, camper = player.character;
+  // only the codes made before arriving: one asked for while the maps load is for this level
+  const before = Object.keys(doorCodes);
+  codeLevels().then(({ levels, shared }) => {
+    if (player.character !== camper || shared.has(path)) return;
+    const n = levelOfMap(levels, path);
+    if (doorCodesLevel === n) return;
+    if (doorCodesLevel !== null) for (const id of before) delete doorCodes[id];
+    doorCodesLevel = n;
+    writeSave();
+  }).catch(() => {});
+});
+
 function spacedCode(code) { return code.split('').join(' '); }
 function normalizeCode(text) { return String(text || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
 
