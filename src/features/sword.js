@@ -82,6 +82,9 @@ function swordsOnLevel(configs, levels, n) {
     if (levelOfMap(levels, path) !== n) continue;
     const items = worldItemsFor(path, cfg);
     for (const [hs, list] of Object.entries(items)) {
+      // A sword stuck on a spot you can't reach it at (from before drops
+      // skipped those) doesn't count: a reachable one is dropped instead
+      if (!swordSpotClear(cfg, hs)) continue;
       if ((list || []).some(it => it.id === SWORD_ITEM.id)) out.push({ path, hs });
     }
   }
@@ -97,20 +100,42 @@ function findSword(configs, levels, n) {
   return null;
 }
 
+// Can a sword lying at hotspot `id` on map `cfg` be picked up? Walking up to
+// it has to open that hotspot's pop-up, so it can't overlap another hotspot
+// (which might win instead: a door, a shop, the kitchen...), and the spot it's
+// drawn at (drawLyingSwords) has to be closest to its own hotspot.
+function swordSpotClear(cfg, id) {
+  const all = cfg.hotspots || [];
+  const h = all.find(o => o.id === id);
+  if (!h) return true;     // a hotspot the game adds itself: nothing to check
+  const overlaps = (a, b) => a.px < b.px + b.pw && b.px < a.px + a.pw && a.py < b.py + b.ph && b.py < a.py + a.ph;
+  if (all.some(o => o !== h && overlaps(h, o))) return false;
+  // Map pictures aren't square: compare distances in pixels when we know the shape
+  const aspect = cfg === mapConfig && scaledMapH ? scaledMapW / scaledMapH : 1;
+  const x = h.px + h.pw / 2, y = h.py + h.ph * 0.82;
+  const dist = o => Math.hypot((x - o.px - o.pw / 2) * aspect, y - o.py - o.ph / 2);
+  return !all.some(o => o !== h && dist(o) < dist(h));
+}
+
 // Put a new sword at a random spot on level `n` (one you can open and pick
-// things up from). `avoid` ({ path, hs }): where one was just picked up — try
-// another map on that level.
+// things up from, and that's clear of other hotspots: swordSpotClear).
+// `avoid` ({ path, hs }): where one was just picked up — try another map on
+// that level.
 function dropSword(configs, levels, n, avoid) {
-  const spots = {};
+  const spots = {}, crowded = {};     // crowded: only if a level has no clear spot at all
   for (const [path, cfg] of Object.entries(configs)) {
     if (cfg.noSwordDrops || levelOfMap(levels, path) !== n) continue;     // e.g. the shops
     const items = worldItemsFor(path, cfg);
     const cave = cfg.boss && cfg.boss.cave;
     const ok = (cfg.hotspots || []).filter(h => !h.targetMap && !h.passage && !h.station && !h.bank && h.id !== cave &&
+      !hotspotKindOf(h) &&     // shops, code keepers...: Space does their own thing, not the pop-up
       !(avoid && avoid.path === path && avoid.hs === h.id) &&
       (items[h.id] || []).length < HOTSPOT_CAPACITY);
-    if (ok.length) spots[path] = ok.map(h => h.id);
+    const clear = ok.filter(h => swordSpotClear(cfg, h.id));
+    if (clear.length) spots[path] = clear.map(h => h.id);
+    else if (ok.length) crowded[path] = ok.map(h => h.id);
   }
+  if (!Object.keys(spots).length) Object.assign(spots, crowded);
   let paths = Object.keys(spots);
   if (avoid && paths.length > 1) paths = paths.filter(p => p !== avoid.path);
   if (!paths.length) return null;
