@@ -9,13 +9,14 @@
 // Resolves to something drawImage() accepts, with naturalWidth/naturalHeight.
 function loadMapImage(config) {
   if (config.scene) return renderSceneImage(config.scene);
+  const src = mapImageFor(config);
   return new Promise((resolve, reject) => {
     const img = new Image();
     // An .svg map (like the Second Camp's) is rasterised once too, so its
     // filters aren't redrawn every frame
-    img.onload = () => resolve(/\.svg$/i.test(config.image) ? rasterise(img, img.naturalWidth, img.naturalHeight) : img);
+    img.onload = () => resolve(/\.svg$/i.test(src) ? rasterise(img, img.naturalWidth, img.naturalHeight) : img);
     img.onerror = reject;
-    img.src = config.image;
+    img.src = src;
   });
 }
 

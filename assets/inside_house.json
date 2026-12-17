@@ -1,7 +1,8 @@
 {
   "name": "Inside the House",
   "where": "inside the house",
-  "image": "assets/inside_house.jpg",
+  "image": "assets/inside_house.svg",
+  "handDrawn": "assets/inside_house.jpg",
   "playerStart": {
     "px": 0.5,
     "py": 0.5

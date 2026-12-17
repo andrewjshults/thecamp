@@ -317,6 +317,20 @@ async function singlePlayer(context) {
   await tab.run(1500);
   await tab.shot('03-main-map');
 
+  // The magic crayon swaps the camp to Louisa's drawing (an <img>) and back (a rasterised SVG canvas)
+  const looks = [];
+  for (let i = 0; i < 2; i++) {
+    await tab.ev(`(() => { const o = interactiveObjects.find(o => o.id === 'magic_crayon');
+      player.x = o.x + o.width / 2; player.y = o.y + o.height / 2; tapTarget = null; })()`);
+    await tab.run(100);
+    await tab.key(' ');
+    await tab.run(1500);
+    looks.push(await tab.ev('handDrawnLook + ":" + mapImage.constructor.name'));
+    if (i === 0) await tab.shot('03b-main-map-hand-drawn');
+  }
+  tab.note({ step: 'magic crayon', looks });
+  if (looks.join() !== 'true:HTMLImageElement,false:HTMLCanvasElement') throw new Error(`magic crayon didn't swap the look: ${looks}`);
+
   // HUD toggles
   await tab.key('b'); await tab.run(200); await tab.shot('04-backpack'); await tab.key('b');
   await tab.key('j'); await tab.run(800); await tab.shot('05-journal'); await tab.key('j');

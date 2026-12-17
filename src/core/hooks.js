@@ -67,6 +67,19 @@ function actionKeyLabel() {
   return isTouchDevice() ? '[ TAP ]' : '[ SPACE ]';
 }
 
+// --- Map pictures ---
+// Which picture a map is drawn from: the first `fn(config)` that returns a
+// path wins, else the map's own `image` (the hand-drawn look, hand-drawn.js)
+const MAP_IMAGES = [];
+function registerMapImage(fn) { MAP_IMAGES.push(fn); }
+function mapImageFor(config) {
+  for (const fn of MAP_IMAGES) {
+    const src = fn(config);
+    if (src) return src;
+  }
+  return config.image;
+}
+
 // --- Drawing layers ---
 // Extra things drawn each frame while you're on a map, lowest `z` first.
 //   map layers: in map coordinates, over the map picture and under people

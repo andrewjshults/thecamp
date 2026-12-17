@@ -2,7 +2,8 @@
 
 ## Project overview
 A 2D browser exploration game, served as a static site (GitHub Pages, no
-build step). The main map is a hand-drawn image (`assets/game_design.jpg`), and
+build step). The main map is `assets/camp_level1.svg`, drawn from Louisa's
+drawing (`assets/game_design.jpg`) by `tools/make-level1-map.js`, and
 interactive hotspots (bounds + interaction text) live in a companion JSON file,
 `assets/game_design.json`. There's one JSON per map, and rooms without a
 drawing are built from a `scene` in their JSON.
@@ -94,8 +95,13 @@ script, the boss and its tuning, the adventures, the smoke test and the docs.
 - [The prize wheel after each adventure, and the fight charms you can win](docs/prize-wheel.md)
 - [Play time: the 15-minute limit, the break, the grown-up TOTP code, dev overrides](docs/playtime.md)
 - [The Fourth Camp: door codes, the Safe Zone, the Slime Brick, the throne key, Charlie's shop](docs/level-four.md)
+<<<<<<< Updated upstream
 - [The Fifth Camp: the lava river and hopping (J), the Moon and its freeze, shields, Bolt's codes](docs/level-five.md)
 - [The How to Play booklet and video (`guide/`), the start menu's video pop-up, remaking their pictures](docs/guide.md)
+=======
+- [The first camp's look, and the magic crayon that swaps back to the hand drawing](docs/hand-drawn.md)
+- [The How to Play booklet and video (`guide/`), and remaking their pictures](docs/guide.md)
+>>>>>>> Stashed changes
 
 Keep a feature's doc up to date when you change it: names of functions and
 constants in the docs are how the code is found.

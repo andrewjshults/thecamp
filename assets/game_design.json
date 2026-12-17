@@ -1,7 +1,8 @@
 {
   "name": "The Camp",
   "where": "out at the camp",
-  "image": "assets/game_design.jpg",
+  "image": "assets/camp_level1.svg",
+  "handDrawn": "assets/game_design.jpg",
   "playerStart": { "px": 0.45, "py": 0.85 },
   "hotspots": [
     {
@@ -173,9 +174,9 @@
     {
       "id": "tree",
       "name": "Big Tree",
-      "px": 0.68,
+      "px": 0.32,
       "py": 0,
-      "pw": 0.2,
+      "pw": 0.14,
       "ph": 0.3,
       "action": "explore",
       "description": "The big camp tree",
@@ -401,6 +402,19 @@
       "targetHotspot": "exit_door",
       "arrive": { "px": 0.02, "py": 0.79 },
       "door": { "px": 0.048, "py": 0.715, "pw": 0.019, "ph": 0.05, "color": "#2e7d32", "inside": "🏦" }
+    },
+    {
+      "id": "magic_crayon",
+      "name": "Magic Crayon",
+      "px": 0.245,
+      "py": 0.41,
+      "pw": 0.04,
+      "ph": 0.06,
+      "action": "magic",
+      "description": "A tiny crayon hidden in the flowers",
+      "interactionText": "Scribble scribble!",
+      "items": [],
+      "uses": []
     },
     {
       "id": "cave",

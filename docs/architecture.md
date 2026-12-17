@@ -37,13 +37,18 @@ A load-order mistake shows up as soon as the page loads, as a
 | `src/people/` | Characters, NPCs, talking, speech bubbles, wandering, sidekicks |
 | `src/items/` | The backpack and item use, coins |
 | `src/ui/` | Screens and overlays drawn on the canvas: loading, character select, HUD, journal, dialogs |
+<<<<<<< Updated upstream
 | `src/features/` | One folder (or file) per feature: `kitchen/`, `bank/`, `boss/`, `level2/`, `level3/`, `level4/`, `level5/`, `sword-shop/`, `armor-shop/`, `explore/`, `playtime/`, `prize-wheel/`, `sword.js` |
+=======
+| `src/features/` | One folder (or file) per feature: `kitchen/`, `bank/`, `boss/`, `level2/`, `level3/`, `level4/`, `sword-shop/`, `armor-shop/`, `explore/`, `hand-drawn/`, `playtime/`, `prize-wheel/`, `sword.js` |
+>>>>>>> Stashed changes
 | `src/mp/` | The start menu and multiplayer over PubNub |
 | `src/tools/` | Dev mode (the hotspot editor) |
 | `src/main.js` | The game loop and start-up (loads last) |
 | `docs/` | One doc per feature, plus this one |
 | `tests/smoke.js` | The smoke test |
 | `tools/fight-sim.js` | Boss fight simulator (paste into the console) |
+| `tools/make-level1-map.js` | Draws the first camp's map, `assets/camp_level1.svg`, and the house, `assets/inside_house.svg` |
 | `tools/make-level2-map.js` | Draws the Second Camp's map, `assets/camp_level2.svg` |
 | `tools/make-level3-map.js` | Draws the Third Camp's map, `assets/camp_level3.svg` |
 | `tools/make-level4-map.js` | Draws the Fourth Camp's map, `assets/camp_level4.svg` |
@@ -63,6 +68,7 @@ functions. Each shared function loops over what's registered:
 | `registerFoesOff(isOff)` | the Blob and the Marshmallows (`foesOff()`) | Turning the bosses off for a while (exploration mode) |
 | `registerLevelsOpen(isOpen)` | `levelUnlocked` (`levelsAllOpen()`) | Counting every level as unlocked for a while (exploration mode) |
 | `registerMapPeople(list)` | `drawPeople` | Things drawn sorted by feet `y` with the people: `list()` returns `[{ y, draw }]` |
+| `registerMapImage(fn)` | `loadMapImage` (`mapImageFor(config)`) | Which picture a map is drawn from: `fn(config)` returns a path or null (the magic crayon's hand-drawn look) |
 | `registerMapLayer(z, draw)` | `drawGame` | Drawn over the map picture, under people (map coordinates) |
 | `registerScreenLayer(z, draw)` | `drawGame` | Drawn over people, under the HUD (screen coordinates) |
 | `registerFrameUpdate(z, fn)` | the game loop | Runs every frame, whatever's on screen |
