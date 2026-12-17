@@ -124,8 +124,13 @@ none when a game starts or a world finishes syncing (`swordOnEveryLevel`).
 Picking one up drops another at a random spot on the **same level**, on a
 different map of that level when possible (`findOrDropSword(avoid, level)` →
 `dropSword`). These follow portals from the main map and skip portals,
-passages, kitchen stations, the cave and maps with `"noSwordDrops": true` (the
-shops, the Brick's castle). In multiplayer the camper who picked it up drops
+passages, kitchen stations, the cave, any other hotspot kind (shops, code
+keepers...) and maps with `"noSwordDrops": true` (the shops, the Brick's
+castle). They also skip hotspots that overlap another hotspot, or whose drawn
+sword sits closer to another hotspot's centre (`swordSpotClear`), since walking
+up to the sword would open the other one and you couldn't pick it up; only a
+level with no clear spot at all falls back to those. A sword already lying at
+such a spot doesn't count as the level's sword, so a reachable one is dropped. In multiplayer the camper who picked it up drops
 the replacement as a normal `drop`. Every 15s a check drops one on any level
 that has none left (in multiplayer only the lowest player id checks, and only
 after two misses in a row on that level). Picking a sword up re-arms you at
