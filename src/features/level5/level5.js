@@ -116,7 +116,7 @@ function startHop(to) {
   return true;
 }
 
-// J: hop. On a map with no lava (or nowhere to hop and no rock near), J is the journal as usual.
+// J: hop. On a map with no lava (or nowhere to hop and no rock near), J does nothing (O is the journal).
 function tryHop() {
   if (!lavaCfg() || journalOpen || backpackOpen || doorOpening || bossEngage || hopping()) return false;
   const to = hopTarget();

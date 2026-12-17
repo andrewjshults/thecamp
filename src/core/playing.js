@@ -5,7 +5,7 @@
 
 function playingKey(e) {
   if (playingKeyTaken(e)) return;   // a feature's own key (registerPlayingKey)
-  if (e.key === 'j' || e.key === 'J') {
+  if (e.key === 'o' || e.key === 'O') {
     journalOpen = !journalOpen;
     if (journalOpen) { journalScroll = 0; journalScrollTarget = 0; }
     return;
