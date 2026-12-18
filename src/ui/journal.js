@@ -116,7 +116,7 @@ function drawJournal() {
     ctx.fillStyle = 'rgba(255,255,255,0.3)';
     ctx.font = '10px "Comic Sans MS", cursive';
     ctx.textAlign = 'right';
-    ctx.fillText('J to close', PANEL_X + PANEL_W - PAD, BAR_Y + BAR_H + 16);
+    ctx.fillText('O to close', PANEL_X + PANEL_W - PAD, BAR_Y + BAR_H + 16);
   }
 
   // Completed entries list

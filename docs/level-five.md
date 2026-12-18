@@ -80,8 +80,8 @@ fly there in an arc (`LAVA_HOP_MS`), with a shadow under you, and you can't
 walk while you're in the air (`registerPlayerSpeed`). A dashed ring shows
 where J would take you while you're on a rock. You can't fall in mid-hop.
 On a touch screen, **tap a rock** you can reach to hop onto it, or use the
-**JUMP** button that shows up near the lava. J is still the journal anywhere
-else: it only hops on a map with `lavaRiver` when there's a rock or lava
+**JUMP** button that shows up near the lava. J does nothing anywhere else
+(the journal is O): it only hops on a map with `lavaRiver` when there's a rock or lava
 near you (`registerPlayingKey` in `src/core/hooks.js`, checked first in
 `playingKey`; taps through `registerPlayingTap`).
 
