@@ -97,6 +97,7 @@ script, the boss and its tuning, the adventures, the smoke test and the docs.
 - [The Fifth Camp: the lava river and hopping (J), the Moon and its freeze, shields, Bolt's codes](docs/level-five.md)
 - [The Prize Room: beating the game, the prizes on its shelves, the prize bag (P)](docs/prize-room.md)
 - [The first camp's look, and the magic crayon that swaps back to the hand drawing](docs/hand-drawn.md)
+- [ReadMe.md](ReadMe.md): the play link for visitors to the repo
 - [The How to Play booklet and video (`guide/`), the start menu's video pop-up, remaking their pictures](docs/guide.md)
 
 Keep a feature's doc up to date when you change it: names of functions and
