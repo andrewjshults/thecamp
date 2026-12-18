@@ -2,7 +2,8 @@
 
 Code: `src/features/prize-room/` (`prizes.js` the prizes and what each one
 does; `prize-room.js` beating the game, the house in the Moon's Palace and the
-shelves; `pouch.js` the pop-up for picking a prize and your prize bag),
+shelves; `pouch.js` the pop-up for picking a prize and your prize bag;
+`cheat.js` the cheat code),
 `src/world/props/prize-room.js` (the shelves and stands).
 Map: `assets/prize_room.json`, from Louisa's drawings: a little house with a
 pointy roof, a door with a heart for a knob, and "prize room" written on it,
@@ -38,6 +39,18 @@ Until then the palace's door hotspot is left out (`registerHotspotShown` in
 `src/core/hooks.js`, used by `recalcInteractiveObjects`). The first time you
 see it, the house floats down out of the sky in a cloud of sparkles
 (`drawPrizeHouse`, `prizes.seen`), as in the drawing.
+
+## The cheat code
+
+While you're walking around a map, press **P five times, then R five times**
+(`PRIZE_CHEAT_CODE`, `cheat.js`): you go straight to the Prize Room with a
+pick waiting (`prizes.picks` raised to at least 1; picks you had stay). It
+doesn't open the room for good (`prizes.open`): the house in the palace still
+needs a real win. The listener is on the window, like exploration mode's E,
+so it still hears the keys after the first P opens the prize bag (it closes
+the bag), and it turns your camper back after the R's (R turns it).
+Held-down keys don't count; Shift, the arrows and other non-letter keys don't
+break the code.
 
 ## Picking a prize
 
@@ -106,5 +119,5 @@ pick after the 5th, the house and the room, taking the Code Robot (it leaves
 the shelf; no picks left after), the bag, a wish, the codes, the portal key,
 picking up a coin, the robot typing a code, a Super Bubble fight (the boss
 scores nothing), the bubble popping on another level, the orb on the Blob
-(the cave opens, the Blob is friendly), and no pick for a Moon win with the
+(the cave opens, the Blob is friendly), the cheat code, and no pick for a Moon win with the
 orb.
