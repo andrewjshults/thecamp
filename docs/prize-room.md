@@ -53,7 +53,7 @@ you `gives` more.
 
 | Prize | Where | You get | What it does |
 |---|---|---|---|
-| 🤖 Code Robot | top shelf | keep | Types the code into every keypad for you as it opens, and lists every door code (from the code keepers' `locks`) |
+| 🤖 Code Robot | top shelf | keep | Types the code into every keypad for you as it opens, and lists the door codes of the level you're on (from its code keepers' `locks`: the codes change each time you come to a level) |
 | 👑 Champion Crown | top shelf | keep | A crown on your head, on every map (take it off and on in the bag) |
 | 🪙 Coin Cloud | top shelf | keep | `PRIZE_COINS_PER_MAP` (3) $10 coins pop up on each map you visit; walk over one to pick it up (into the backpack, or the bank if it's full). New ones come `PRIZE_COINS_BACK_MS` (90 s) after you've picked them all. Never in the lava, the slime pit or the poison moat |
 | 🔮 Friendship Orb | middle shelf | 5 | Hold it (in the bag) and the next boss fight ends before it starts: the boss is your friend ("NEW FRIEND! 💖"). It counts as a win (its coin, its next level) and opens the way to the next level (`ORB_OPENS`). The bosses on that map stay friendly until you leave it |

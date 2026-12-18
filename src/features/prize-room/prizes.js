@@ -282,11 +282,15 @@ registerFrameUpdate(46, () => {
   codePadSays.textContent = `🤖 Beep boop! Your Code Robot typed it in: ${spacedCode(code)}. Press Open!`;
   codePadSays.className = '';
 });
-// Every lock the code keepers know about, in every camp: [{ id, name, emoji }]
+// Every lock the code keepers know about: [{ id, name, emoji }],
+// on the level you're on: the codes change every time you come to a level
+// (doorCodesLevel in codes.js), so another level's would be wrong by then
 async function robotLocks() {
   const configs = await crawlMapConfigs();
+  const levels = mapLevels(configs);
   const seen = new Set(), out = [];
-  for (const cfg of Object.values(configs)) {
+  for (const [path, cfg] of Object.entries(configs)) {
+    if (levelOfMap(levels, path) !== prizeLevelNow) continue;
     for (const h of cfg.hotspots || []) {
       for (const lock of (h.codeKeeper && h.codeKeeper.locks) || []) {
         if (seen.has(lock.id)) continue;

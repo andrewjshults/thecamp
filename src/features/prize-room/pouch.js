@@ -159,7 +159,9 @@ async function openRobotCodes() {
   prizeTitleEl.textContent = '🤖 Code Robot';
   prizeListEl.innerHTML = '<div class="prizeCodes">' + locks.map(l =>
     `<div>${l.emoji || '🚪'} ${svgEsc(l.name)} <b>${spacedCode(codeFor(l.id))}</b></div>`).join('') + '</div>' + prizeBackButton();
-  prizeSay('Beep boop! Here are all your door codes. I\'ll type them in for you too! 🤖');
+  prizeSay(locks.length
+    ? `Beep boop! Here are the door codes for ${levelLabel(prizeLevelNow)}. They change when you come back, but I'll always type them in for you! 🤖`
+    : `Beep boop! No doors need codes on ${levelLabel(prizeLevelNow)}. I'll type them in for you on Levels 4 and 5! 🤖`);
   showPrizeModal();
 }
 

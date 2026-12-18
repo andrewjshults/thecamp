@@ -728,9 +728,14 @@ async function fourthCamp(tab) {
   await tab.page.fill('#codePadInput', await tab.ev(`codeFor('bank').toLowerCase()`));
   await tab.page.press('#codePadInput', 'Enter');
   await onMap('assets/camp_bank.json', 'into the bank with its code');
+  const bankCode = await tab.ev(`codeFor('bank')`);
   // Typing at the boys' bathroom: the Slime Brick catches you anyway, and you win
   await tab.ev(`switchMap(${JSON.stringify(L4)}, 'boys_bathroom')`);
   await onMap(L4);
+  await tab.run(300);
+  // the bank has doors from every level, so popping in and out keeps the codes
+  const kept = await tab.ev(`({ bank: doorCodes.bank, level: doorCodesLevel })`);
+  if (kept.bank !== bankCode || kept.level !== 4) throw new Error(`the bank trip changed the door codes: ${JSON.stringify({ bankCode, kept })}`);
   await standAt('boys_bathroom', 0.8);
   await tab.run(200);
   await tab.key(' ');
@@ -781,6 +786,8 @@ async function fourthCamp(tab) {
   await tab.key(' ');
   await onMap(L3, 'back at the third camp');
   tab.note({ step: 'l4-sent-back', open: await tab.ev('level4Open') });
+  // a new level: the Fourth Camp's codes are gone, and new ones get made next time
+  await tab.until(`doorCodesLevel === 3 && !doorCodes.bank`, 'the door codes forgotten on the third camp');
   await tab.ev(`swordKind = "plain"; swordRating = 100; level2Open = false; level3Open = false; mallowWins = 0; brickWins = 0;
     slimeWins = 0; throneUnlocked = false; brick.restUntil = 0; slime.restUntil = 0; writeSave()`);
   await tab.ev(`switchMap('assets/game_design.json', 'cave')`);
