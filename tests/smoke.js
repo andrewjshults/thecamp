@@ -333,7 +333,7 @@ async function singlePlayer(context) {
 
   // HUD toggles
   await tab.key('b'); await tab.run(200); await tab.shot('04-backpack'); await tab.key('b');
-  await tab.key('j'); await tab.run(800); await tab.shot('05-journal'); await tab.key('j');
+  await tab.key('o'); await tab.run(800); await tab.shot('05-journal'); await tab.key('o');
   await tab.key('r'); await tab.key('r'); await tab.key('r'); await tab.key('r');
   await tab.key('Escape');
   tab.note({ step: 'esc', state: await tab.state() });
@@ -787,7 +787,7 @@ async function fourthCamp(tab) {
 }
 
 // The Fifth Camp: beating the top-level Slime Brick opens the throne room's
-// portal; hopping across the lava with J (and a tap); J is still the journal
+// portal; hopping across the lava with J (and a tap); O is the journal
 // away from the lava; 3 seconds in the lava sends you back to the Fourth Camp;
 // the robot's codes; Charlie's shields (and the Fifth Camp's own sword and
 // armor, only sold here); the Moon catches you (U: it can't freeze you) and
@@ -842,13 +842,17 @@ async function fifthCamp(tab) {
   const afterTap = await tab.ev('({ x: player.x, y: player.y, rock: rockAt(player.x, player.y) })');
   tab.note({ step: 'l5-tap-hop', tapped, afterTap });
   check(afterTap.rock && afterTap.rock.cx === tapped.cx && afterTap.rock.cy === tapped.cy, 'tapping a rock didn\'t hop onto it');
-  // Away from the lava, J is the journal
+  // Away from the lava, J does nothing and O is the journal
   await standAt('safe_zone', 1.1);
   await tab.run(100);
   await tab.key('j');
-  tab.note({ step: 'l5-journal', open: await tab.ev('journalOpen') });
-  check(await tab.ev('journalOpen'), 'J away from the lava should open the journal');
-  await tab.key('j');
+  const jOpen = await tab.ev('journalOpen');
+  await tab.key('o');
+  const oOpen = await tab.ev('journalOpen');
+  tab.note({ step: 'l5-journal', jOpen, oOpen });
+  check(!jOpen, 'J away from the lava should not open the journal');
+  check(oOpen, 'O should open the journal');
+  await tab.key('o');
   // Into the lava: 3 seconds, then back to the Fourth Camp (the portal stays open)
   await tab.ev('player.x = scaledMapW * 0.5; player.y = scaledMapH * 0.55; tapTarget = null');
   await tab.run(1200);
@@ -1061,10 +1065,10 @@ async function playtime(tab) {
     throw new Error(`play time idle pause went wrong: ${JSON.stringify({ grace, idle, still })}`);
   }
   // A menu counts too: opening the journal is a key press, and time in it counts
-  await tab.key('j');
+  await tab.key('o');
   await tab.run(2000);
   const menu = await info();
-  await tab.key('j');
+  await tab.key('o');
   tab.note({ step: 'playtime-menu', ...menu });
   if (still.left - menu.left < 1900) throw new Error(`play time didn't count in the journal: ${JSON.stringify({ still, menu })}`);
   await tab.ev('playtimeSet(1500)');
