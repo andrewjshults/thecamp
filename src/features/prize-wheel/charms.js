@@ -50,6 +50,7 @@ onGameEvent('fightStart', f => {
   f.charms = { bubbles: 0, honey: false };
   f.charmsUsed = [];
   if (f.foe.id === 'sim') return;          // tools/fight-sim.js: leave the pouch alone
+  if (f.phase === 'result') return;        // over before it started (no sword, or the Friendship Orb)
   const now = performance.now();
   let popY = 380;
   const pop = id => { fightPop(f, `${CHARM_KINDS[id].emoji} ${CHARM_KINDS[id].name.toUpperCase()}!`, f.p.x, popY, CHARM_KINDS[id].color, 0.75); popY += 40; };

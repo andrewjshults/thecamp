@@ -100,7 +100,7 @@ function updateBrick() {
   const k = bossK();
   const pos = brickPos();
   const dist = Math.hypot(player.x - pos.x, player.y - pos.y);
-  const hunting = state === GameState.PLAYING && now >= brick.graceUntil && now >= brick.restUntil &&
+  const hunting = state === GameState.PLAYING && now >= brick.graceUntil && now >= brick.restUntil && !foesFriendly() &&
     inBrickZone(player.x, player.y) && !doorOpening;
   const sniff = (cfg.sniff || 900) * k;
 
@@ -153,6 +153,7 @@ function updateBrick() {
 // `auto`: it caught you (with no sword, you lose straight away).
 function engageBrick(auto) {
   if (state !== GameState.PLAYING || bossEngage || doorOpening || foesOff()) return;
+  if (foesFriendly()) { if (!auto) kitchenToast('💖 The Brick is your friend now! It gives you a high five. Clonk!'); return; }
   let noSword = false;
   if (swordRating <= 0 && !equipSpareSword()) {
     if (!auto) {

@@ -37,11 +37,7 @@ A load-order mistake shows up as soon as the page loads, as a
 | `src/people/` | Characters, NPCs, talking, speech bubbles, wandering, sidekicks |
 | `src/items/` | The backpack and item use, coins |
 | `src/ui/` | Screens and overlays drawn on the canvas: loading, character select, HUD, journal, dialogs |
-<<<<<<< Updated upstream
-| `src/features/` | One folder (or file) per feature: `kitchen/`, `bank/`, `boss/`, `level2/`, `level3/`, `level4/`, `level5/`, `sword-shop/`, `armor-shop/`, `explore/`, `playtime/`, `prize-wheel/`, `sword.js` |
-=======
-| `src/features/` | One folder (or file) per feature: `kitchen/`, `bank/`, `boss/`, `level2/`, `level3/`, `level4/`, `sword-shop/`, `armor-shop/`, `explore/`, `hand-drawn/`, `playtime/`, `prize-wheel/`, `sword.js` |
->>>>>>> Stashed changes
+| `src/features/` | One folder (or file) per feature: `kitchen/`, `bank/`, `boss/`, `level2/`, `level3/`, `level4/`, `level5/`, `prize-room/`, `sword-shop/`, `armor-shop/`, `explore/`, `hand-drawn/`, `guide/`, `playtime/`, `prize-wheel/`, `sword.js` |
 | `src/mp/` | The start menu and multiplayer over PubNub |
 | `src/tools/` | Dev mode (the hotspot editor) |
 | `src/main.js` | The game loop and start-up (loads last) |
@@ -66,6 +62,8 @@ functions. Each shared function loops over what's registered:
 | `registerHotspotKind({ match, interact, hint }, { first })` | `handleInteract`, the hint above a hotspot in `drawGame` | A hotspot that does its own thing on Space/tap (portals, stations, the bank, the cave). `first: true` checks it before the kinds already registered |
 | `registerMapFoe(near)` | `playingKey`, `playingTap`, `drawPeople` | Something on the map you can pick a fight with: `near()` returns null or `{ engage, hit, drawHint }` (the Blob, the Marshmallows, the Brick, the Slime Brick, the Moon) |
 | `registerFoesOff(isOff)` | the Blob and the Marshmallows (`foesOff()`) | Turning the bosses off for a while (exploration mode) |
+| `registerFoesFriendly(isFriendly)` | every boss on the map (`foesFriendly()`) | The bosses here are your friends for a while: they wander, but don't chase, catch or fight you (the Friendship Orb) |
+| `registerHotspotShown(fn)` | `recalcInteractiveObjects` (`hotspotShown`) | Leaving a hotspot of the map JSON out for now: `fn(def)` returns false (the Prize Room's door before it appears, a prize already taken) |
 | `registerLevelsOpen(isOpen)` | `levelUnlocked` (`levelsAllOpen()`) | Counting every level as unlocked for a while (exploration mode) |
 | `registerMapPeople(list)` | `drawPeople` | Things drawn sorted by feet `y` with the people: `list()` returns `[{ y, draw }]` |
 | `registerMapImage(fn)` | `loadMapImage` (`mapImageFor(config)`) | Which picture a map is drawn from: `fn(config)` returns a path or null (the magic crayon's hand-drawn look) |
@@ -78,11 +76,12 @@ functions. Each shared function loops over what's registered:
 | `registerNpcAnswer(fn)` | `fetchNpcReply` (`npcGameAnswer`) | An NPC answering from the game itself: `fn(npc, line)` returns a reply or null (the code finder's door codes) |
 | `registerPlayerHitGuard(fn)` | `resolveHit` | Stopping a boss's hit just before it lands on you (armor): `fn(fight, now)` returns true |
 | `registerPlayerGuardBonus(fn)` | `guardOdds` (`playerGuardBonus`) | Making your blocks hold more often: `fn(fight)` returns what to add to the odds (a shield) |
+| `registerPlayerSureHit(fn)` | `resolveHit` (`playerSureHit`) | Every swing of yours lands: `fn(fight)` returns true and the boss can't block, dodge or CLANG it (the Super Bubble) |
 | `registerFightLayer(z, draw)` | `drawFight` | Drawn in the fight view: `z` < 50 over the fighters, `z` >= 50 over the HUD |
 | `registerHudBadge(draw)` | `drawHUD` | A badge in the map HUD's top row, after your sword: `draw(x, y)` returns its width |
 | `registerMpMessage(t, fn, { othersOnly })` | `mpOnMessage` | A multiplayer message type (see [multiplayer.md](multiplayer.md)) |
 | `registerSceneProps({ kind(pen, box, prop) })` | `buildSceneSvg` | Props a `scene` room can use (see [maps.md](maps.md)) |
-| `onGameEvent(name, fn)` | `emitGameEvent` | `camperChosen`, `playStart`, `mapLeave`, `mapArrive`, `fightStart`, `fightBlocked`, `fightOver`, `adventureDone` |
+| `onGameEvent(name, fn)` | `emitGameEvent` | `camperChosen`, `playStart`, `mapLeave`, `mapArrive`, `fightStart`, `fightBlocked`, `fightOver` (its `res.title` replaces "YOU WIN!"), `adventureDone` |
 
 Layers and updates with a lower `z` go first. The current numbers are spaced
 out (10, 20, 30...), so a new one can fit between two others. Everything else

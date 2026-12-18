@@ -7,9 +7,10 @@
 let interactiveObjects = [];
 function recalcInteractiveObjects() {
   if (!mapConfig) return;
-  // Plus hotspots the game adds itself (a full chalkboard's "see all"), but not
-  // while editing hotspots: dev mode matches interactiveObjects to the JSON by index
-  const defs = devMode ? mapConfig.hotspots : [...mapConfig.hotspots, ...chalkboardHotspots()];
+  // Plus hotspots the game adds itself (a full chalkboard's "see all"), less
+  // the ones a feature leaves out for now (registerHotspotShown), but not while
+  // editing hotspots: dev mode matches interactiveObjects to the JSON by index
+  const defs = devMode ? mapConfig.hotspots : [...mapConfig.hotspots.filter(hotspotShown), ...chalkboardHotspots()];
   interactiveObjects = defs.map(def => ({
     ...def,
     x: def.px * scaledMapW,

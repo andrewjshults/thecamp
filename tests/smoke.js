@@ -253,9 +253,9 @@ async function backToPlaying(tab) {
       if (await tab.state() === 'fighting') await tab.ev('endFight && endFight()');
       continue;
     }
-    if (s === 'bankModal' || s === 'kitchenModal' || s === 'swordShop' || s === 'armorShop' || s === 'shieldShop' || s === 'codePad' || s === 'codeKeeper') {
+    if (s === 'bankModal' || s === 'kitchenModal' || s === 'swordShop' || s === 'armorShop' || s === 'shieldShop' || s === 'codePad' || s === 'codeKeeper' || s === 'prizeModal') {
       // These pop-ups are HTML: Esc in the page is handled by their own listeners
-      await tab.ev({ bankModal: 'closeBank()', swordShop: 'closeSwordShop()', armorShop: 'closeArmorShop()', shieldShop: 'closeShieldShop()', codePad: 'closeCodePad()', codeKeeper: 'closeCodeKeeper()' }[s] || 'closeKitchenModal()');
+      await tab.ev({ bankModal: 'closeBank()', swordShop: 'closeSwordShop()', armorShop: 'closeArmorShop()', shieldShop: 'closeShieldShop()', codePad: 'closeCodePad()', codeKeeper: 'closeCodeKeeper()', prizeModal: 'closePrizeModal()' }[s] || 'closeKitchenModal()');
       continue;
     }
     if (s === 'itemAction' || s === 'usingItem' || s === 'interacting' || s === 'talking') {
@@ -412,6 +412,7 @@ async function singlePlayer(context) {
   await thirdCamp(tab);
   await fourthCamp(tab);
   await fifthCamp(tab);
+  await prizeRoom(tab);
   await exploration(tab);
   await adventures(tab);
   await playtime(tab);
@@ -948,6 +949,169 @@ async function fifthCamp(tab) {
     slime.restUntil = 0; moon.restUntil = 0; writeSave()`);
   await tab.ev(`switchMap('assets/game_design.json', 'cave')`);
   await onMap('assets/game_design.json');
+}
+
+// Beat the game: the Prize Room appears in the Moon's Palace. Pick a prize,
+// then use each kind: the Wish Machine, the Magic Portal Key, the Coin Cloud,
+// the Super Bubble, the Friendship Orb and the Code Robot.
+async function prizeRoom(tab) {
+  const L1 = 'assets/game_design.json', L4 = 'assets/camp_level4.json', L5 = 'assets/camp_level5.json';
+  const PALACE = 'assets/level5_palace.json', ROOM = 'assets/prize_room.json';
+  const standAt = (id, fy = 0.5) => tab.ev(`(() => { const o = interactiveObjects.find(o => o.id === ${JSON.stringify(id)});
+    player.x = o.x + o.width / 2; player.y = o.y + o.height * ${fy}; tapTarget = null; })()`);
+  const onMap = (p, what) => tab.until(`state === GameState.PLAYING && currentMapPath === ${JSON.stringify(p)}`, what || p);
+  const check = (ok, what) => { if (!ok) errors.push(`[prize room] ${what}`); };
+  const winFight = foe => tab.ev(`startFight(${foe}); fight.winner = 'player'; fight.p.score = fight.toWin; finishFight(false)`);
+  const lines = () => tab.ev('fight.result.lines.map(l => l.text || l)');
+  // Every passage opened for real, and the Moon's 4th win: not yet
+  await tab.ev(`bossWins = 6; mallowWins = 5; brickWins = 5; slimeWins = 5; moonWins = 3; level5Open = true;
+    switchMap(${JSON.stringify(PALACE)}, 'exit_door')`);
+  await onMap(PALACE);
+  const shut = await tab.ev(`interactiveObjects.map(o => o.id)`);
+  check(!shut.includes('prize_room'), `the Prize Room's door shows before you've beaten the game: ${shut}`);
+  await tab.ev(`switchMap(${JSON.stringify(L5)}, 'moon_palace')`);
+  await onMap(L5);
+  await tab.ev('moon.restUntil = Infinity');
+  await winFight('moonFoe(false)');
+  tab.note({ step: 'prize-4th-moon', open: await tab.ev('prizes.open'), lines: await lines() });
+  check(!await tab.ev('prizes.open'), 'the Prize Room opened after only 4 Moon wins');
+  await tab.key(' ');
+  await tab.until('state === GameState.PLAYING');
+  // The 5th: you beat the game, with one pick
+  await winFight('moonFoe(false)');
+  await tab.run(300);
+  await tab.shot('prize-beat-game');
+  const won = await tab.ev('({ open: prizes.open, picks: prizes.picks })');
+  tab.note({ step: 'prize-5th-moon', won, lines: await lines() });
+  check(won.open && won.picks === 1, `beating the Moon 5 times should open the room with 1 pick: ${JSON.stringify(won)}`);
+  await tab.key(' ');
+  await tab.until('state === GameState.PLAYING');
+  // The house lands in the palace; in we go
+  await tab.ev(`switchMap(${JSON.stringify(PALACE)}, 'exit_door')`);
+  await onMap(PALACE);
+  await tab.run(800);
+  await tab.shot('prize-house-landing');
+  await tab.run(2000);
+  await standAt('prize_room', 0.9);
+  await tab.run(200);
+  await tab.shot('prize-house');
+  await tab.key(' ');
+  await onMap(ROOM, 'into the Prize Room');
+  await tab.run(1500);
+  await tab.shot('prize-room');
+  // Take the Code Robot: it leaves the shelf, and the other prizes say there's no pick left
+  await standAt('prize_robot');
+  await tab.run(200);
+  await tab.key(' ');
+  await tab.run(300);
+  await tab.shot('prize-pick');
+  await tab.page.click('[data-act=take]');
+  await tab.run(300);
+  const took = await tab.ev(`({ kept: prizes.kept, picks: prizes.picks, shelf: interactiveObjects.map(o => o.id), state })`);
+  tab.note({ step: 'prize-took', took });
+  check(took.kept.join() === 'robot' && took.picks === 0 && !took.shelf.includes('prize_robot') && took.state === 'playing',
+    `taking the Code Robot: ${JSON.stringify(took)}`);
+  await standAt('prize_orb');
+  await tab.run(200);
+  await tab.key(' ');
+  await tab.run(300);
+  const noPick = await tab.ev(`({ take: !!prizeListEl.querySelector('[data-act=take]'), says: prizeSaysEl.textContent })`);
+  tab.note({ step: 'prize-no-pick', noPick });
+  check(!noPick.take, 'a prize could be taken with no picks left');
+  await tab.ev('closePrizeModal()');
+  // Every prize, then the bag (P)
+  await tab.ev(`for (const k of Object.keys(PRIZE_KINDS)) givePrize(k); recalcInteractiveObjects(); backpack = []`);
+  await tab.key('p');
+  await tab.run(300);
+  await tab.shot('prize-bag');
+  // The Wish Machine: a Teddy Bear in the backpack, one wish used
+  await tab.page.click('[data-act=machine]');
+  await tab.run(600);
+  await tab.shot('prize-wish-machine');
+  await tab.ev(`(() => { const [gi, ei] = (() => { for (const [gi, g] of prizePage.menu.entries()) { const ei = g.list.findIndex(e => e.id === 'item:teddy_bear'); if (ei >= 0) return [gi, ei]; } })();
+    prizeListEl.querySelector('[data-act=wish][data-arg="' + gi + ':' + ei + '"]').click(); })()`);
+  const wish = await tab.ev(`({ wishes: prizes.machine, backpack: backpack.map(i => i.id), says: prizeSaysEl.textContent })`);
+  tab.note({ step: 'prize-wish', wish });
+  check(wish.wishes === 99 && wish.backpack.join() === 'teddy_bear', `the Wish Machine: ${JSON.stringify(wish)}`);
+  // The Code Robot knows every code
+  await tab.page.click('[data-act=bag]');
+  await tab.run(200);
+  await tab.page.click('[data-act=codes]');
+  await tab.run(600);
+  tab.note({ step: 'prize-codes', codes: await tab.ev(`[...prizeListEl.querySelectorAll('.prizeCodes div')].map(d => d.textContent)`) });
+  // The Magic Portal Key: off to the Fourth Camp
+  await tab.page.click('[data-act=bag]');
+  await tab.run(200);
+  await tab.page.click('[data-act=key]');
+  await tab.run(600);
+  await tab.shot('prize-portal-key');
+  await tab.page.click(`[data-act=go][data-arg="${L4}"]`);
+  await onMap(L4, 'the Magic Portal Key');
+  await tab.ev('slime.restUntil = Infinity');
+  await tab.run(1500);
+  await tab.shot('prize-crown-coins');
+  // The Coin Cloud: walk onto a coin
+  const coin = await tab.ev(`(() => { const c = prizeCoins[currentMapPath].coins[0]; player.x = c.fx * scaledMapW; player.y = c.fy * scaledMapH; tapTarget = null;
+    return { trips: prizes.key, coins: prizeCoins[currentMapPath].coins.length }; })()`);
+  await tab.run(200);
+  const picked = await tab.ev(`({ coins: prizeCoins[currentMapPath].coins.length, backpack: backpack.map(i => i.id) })`);
+  tab.note({ step: 'prize-coins', coin, picked });
+  check(coin.trips === 9 && coin.coins === 3 && picked.coins === 2 && picked.backpack.includes('ten_dollar_coin'), `the Coin Cloud: ${JSON.stringify({ coin, picked })}`);
+  // The Code Robot types the code in
+  await tab.ev(`openCodePad(interactiveObjects.find(o => o.codeLock))`);
+  await tab.run(300);
+  const typed = await tab.ev(`({ typed: codePadInput.value, code: codeFor(codePadDoor.codeLock) })`);
+  tab.note({ step: 'prize-robot-keypad', typed });
+  check(typed.typed === typed.code, `the Code Robot didn't type the code in: ${JSON.stringify(typed)}`);
+  await tab.ev('closeCodePad()');
+  // The Super Bubble on Level 4: nothing hits you and every swing lands
+  await tab.key('p');
+  await tab.run(400);   // (the pop-up ignores clicks for its first 300 ms)
+  await tab.page.click('[data-act=bubble]');
+  await tab.run(200);
+  check(await tab.ev('prizes.bubbleOn === 4'), 'the Super Bubble should be on for Level 4');
+  await tab.shot('prize-bubble-map');
+  await tab.ev('startFight(slimeFoe(false))');
+  await tab.run(3000);
+  for (let i = 0; i < 60 && await tab.ev('fight.phase === "fight"'); i++) {
+    await tab.page.keyboard.press(i % 4 ? ' ' : 'ArrowRight');
+    await tab.run(350);
+    if (i === 8) await tab.shot('prize-bubble-fight');
+  }
+  await tab.until('fight.phase === "result"', 'the bubble fight ends', 20000);
+  const bubble = await tab.ev(`({ you: fight.p.score, it: fight.b.score, won: fight.result.won, star: !!fight.strengthStar })`);
+  tab.note({ step: 'prize-bubble', bubble, lines: await lines() });
+  check(bubble.won && bubble.it === 0 && bubble.star, `the Super Bubble fight: ${JSON.stringify(bubble)}`);
+  await tab.key(' ');
+  await tab.until('state === GameState.PLAYING');
+  // Off to Level 1: it pops. The Friendship Orb makes the Blob a friend and opens the cave
+  await tab.ev(`switchMap(${JSON.stringify(L1)}, 'cave')`);
+  await onMap(L1);
+  await tab.run(500);
+  check(await tab.ev('prizes.bubbleOn === null'), 'the Super Bubble should pop when you leave its level');
+  await tab.ev(`level2Open = false; bossWins = 0; prizes.orbHeld = true; resetMapBoss(); startFight()`);
+  await tab.run(300);
+  await tab.shot('prize-orb');
+  const orb = await tab.ev(`({ won: fight.result.won, title: fight.result.title, open: level2Open, orbs: prizes.orb, held: prizes.orbHeld })`);
+  tab.note({ step: 'prize-orb', orb, lines: await lines() });
+  check(orb.won && orb.open && orb.orbs === 4, `the Friendship Orb: ${JSON.stringify(orb)}`);
+  await tab.key(' ');
+  await tab.until('state === GameState.PLAYING');
+  check(await tab.ev('foesFriendly()'), 'the Blob should be your friend after the orb');
+  // A Moon win with the orb is no pick
+  await tab.ev(`switchMap(${JSON.stringify(L5)}, 'moon_palace')`);
+  await onMap(L5);
+  await tab.ev('moon.restUntil = Infinity; prizes.orbHeld = true; startFight(moonFoe(false))');
+  await tab.run(300);
+  tab.note({ step: 'prize-orb-moon', picks: await tab.ev('prizes.picks'), lines: await lines() });
+  check(await tab.ev('prizes.picks') === 0, 'a Moon win with the Friendship Orb shouldn\'t give a pick');
+  await tab.key(' ');
+  await tab.until('state === GameState.PLAYING');
+  await tab.ev(`prizes = freshPrizes(); bossWins = 0; mallowWins = 0; brickWins = 0; slimeWins = 0; moonWins = 0; level2Open = false; level3Open = false;
+    level4Open = false; level5Open = false; backpack = []; swordKind = 'plain'; swordRating = 100; armorKind = null; armorRating = 0;
+    slime.restUntil = 0; moon.restUntil = 0; recalcInteractiveObjects(); writeSave()`);
+  await tab.ev(`switchMap(${JSON.stringify(L1)}, 'cave')`);
+  await onMap(L1);
 }
 
 // Exploration mode (E): no bosses, and the cave passage opens without beating the Blob

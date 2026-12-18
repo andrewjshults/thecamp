@@ -1,0 +1,302 @@
+{
+  "name": "Prize Room",
+  "where": "in the Prize Room",
+  "noSwordDrops": true,
+  "playerStart": {
+    "px": 0.1,
+    "py": 0.82
+  },
+  "spriteScale": 1.6,
+  "scene": {
+    "width": 2400,
+    "height": 1700,
+    "ceiling": {
+      "height": 0.05,
+      "color": "#c62828",
+      "stripe": "#e53935"
+    },
+    "wall": {
+      "pattern": "stripes",
+      "color": "#fce4ec"
+    },
+    "floor": {
+      "from": 0.66,
+      "pattern": "planks",
+      "color": "#ffe0b2",
+      "skirting": "#c62828"
+    },
+    "props": [
+      {
+        "kind": "bunting",
+        "px": 0.14,
+        "py": 0.06,
+        "pw": 0.72,
+        "ph": 0.06,
+        "flags": 14
+      },
+      {
+        "kind": "sign",
+        "text": "PRIZE ROOM",
+        "px": 0.16,
+        "py": 0.12,
+        "pw": 0.22,
+        "ph": 0.08,
+        "color": "#ffcdd2",
+        "rotate": -3
+      },
+      {
+        "kind": "sign",
+        "text": "OUTSIDE",
+        "px": 0.02,
+        "py": 0.24,
+        "pw": 0.09,
+        "ph": 0.05,
+        "color": "#fff59d",
+        "rotate": -3
+      },
+      {
+        "kind": "door",
+        "px": 0.02,
+        "py": 0.31,
+        "pw": 0.09,
+        "ph": 0.35,
+        "color": "#ef9a9a"
+      },
+      {
+        "kind": "prizeShelf",
+        "px": 0.42,
+        "py": 0.29,
+        "pw": 0.55,
+        "ph": 0.03
+      },
+      {
+        "kind": "prizeShelf",
+        "px": 0.42,
+        "py": 0.45,
+        "pw": 0.55,
+        "ph": 0.03
+      },
+      {
+        "kind": "prizeShelf",
+        "px": 0.42,
+        "py": 0.61,
+        "pw": 0.55,
+        "ph": 0.03
+      },
+      {
+        "kind": "rug",
+        "px": 0.4,
+        "py": 0.74,
+        "pw": 0.36,
+        "ph": 0.2,
+        "colors": [
+          "#e53935",
+          "#fff59d",
+          "#f48fb1",
+          "#fff59d"
+        ]
+      },
+      {
+        "kind": "prizeStand",
+        "px": 0.14,
+        "py": 0.75,
+        "pw": 0.11,
+        "ph": 0.06
+      },
+      {
+        "kind": "prizeStand",
+        "px": 0.27,
+        "py": 0.75,
+        "pw": 0.11,
+        "ph": 0.06,
+        "color": "#90caf9",
+        "top": "#e3f2fd"
+      },
+      {
+        "kind": "emoji",
+        "emoji": "🎈",
+        "px": 0.86,
+        "py": 0.69,
+        "pw": 0.08,
+        "ph": 0.14
+      },
+      {
+        "kind": "emoji",
+        "emoji": "🎊",
+        "px": 0.4,
+        "py": 0.12,
+        "pw": 0.06,
+        "ph": 0.1
+      },
+      {
+        "kind": "emoji",
+        "emoji": "🎉",
+        "px": 0.88,
+        "py": 0.12,
+        "pw": 0.06,
+        "ph": 0.1
+      }
+    ]
+  },
+  "hotspots": [
+    {
+      "id": "exit_door",
+      "name": "Back to the Palace",
+      "px": 0.02,
+      "py": 0.31,
+      "pw": 0.1,
+      "ph": 0.37,
+      "action": "enter",
+      "description": "Back out to the Moon's Palace",
+      "interactionText": "You head back out to the Moon's Palace.",
+      "items": [],
+      "uses": [],
+      "targetMap": "assets/level5_palace.json",
+      "targetHotspot": "prize_room",
+      "arrive": {
+        "px": 0.1,
+        "py": 0.78
+      }
+    },
+    {
+      "id": "prize_robot",
+      "name": "Code Robot",
+      "px": 0.46,
+      "py": 0.16,
+      "pw": 0.13,
+      "ph": 0.13,
+      "action": "explore",
+      "prize": "robot",
+      "description": "A prize: the Code Robot",
+      "interactionText": "The Code Robot!",
+      "items": [],
+      "uses": []
+    },
+    {
+      "id": "prize_crown",
+      "name": "Champion Crown",
+      "px": 0.63,
+      "py": 0.16,
+      "pw": 0.13,
+      "ph": 0.13,
+      "action": "explore",
+      "prize": "crown",
+      "description": "A prize: the Champion Crown",
+      "interactionText": "The Champion Crown!",
+      "items": [],
+      "uses": []
+    },
+    {
+      "id": "prize_coins",
+      "name": "Coin Cloud",
+      "px": 0.8,
+      "py": 0.16,
+      "pw": 0.13,
+      "ph": 0.13,
+      "action": "explore",
+      "prize": "coins",
+      "description": "A prize: the Coin Cloud",
+      "interactionText": "The Coin Cloud!",
+      "items": [],
+      "uses": []
+    },
+    {
+      "id": "prize_orb",
+      "name": "Friendship Orb",
+      "px": 0.46,
+      "py": 0.32,
+      "pw": 0.13,
+      "ph": 0.13,
+      "action": "explore",
+      "prize": "orb",
+      "description": "A prize: the Friendship Orb",
+      "interactionText": "The Friendship Orb!",
+      "items": [],
+      "uses": []
+    },
+    {
+      "id": "prize_star",
+      "name": "Strength Star",
+      "px": 0.63,
+      "py": 0.32,
+      "pw": 0.13,
+      "ph": 0.13,
+      "action": "explore",
+      "prize": "star",
+      "description": "A prize: the Strength Star",
+      "interactionText": "The Strength Star!",
+      "items": [],
+      "uses": []
+    },
+    {
+      "id": "prize_key",
+      "name": "Magic Portal Key",
+      "px": 0.8,
+      "py": 0.32,
+      "pw": 0.13,
+      "ph": 0.13,
+      "action": "explore",
+      "prize": "key",
+      "description": "A prize: the Magic Portal Key",
+      "interactionText": "The Magic Portal Key!",
+      "items": [],
+      "uses": []
+    },
+    {
+      "id": "prize_sneakers",
+      "name": "Rocket Sneakers",
+      "px": 0.46,
+      "py": 0.48,
+      "pw": 0.13,
+      "ph": 0.13,
+      "action": "explore",
+      "prize": "sneakers",
+      "description": "A prize: the Rocket Sneakers",
+      "interactionText": "The Rocket Sneakers!",
+      "items": [],
+      "uses": []
+    },
+    {
+      "id": "prize_fireworks",
+      "name": "Fireworks",
+      "px": 0.63,
+      "py": 0.48,
+      "pw": 0.13,
+      "ph": 0.13,
+      "action": "explore",
+      "prize": "fireworks",
+      "description": "A prize: the Fireworks",
+      "interactionText": "The Fireworks!",
+      "items": [],
+      "uses": []
+    },
+    {
+      "id": "prize_bubble",
+      "name": "Super Bubble",
+      "px": 0.13,
+      "py": 0.55,
+      "pw": 0.13,
+      "ph": 0.22,
+      "action": "explore",
+      "prize": "bubble",
+      "description": "A prize: the Super Bubble",
+      "interactionText": "The Super Bubble!",
+      "items": [],
+      "uses": []
+    },
+    {
+      "id": "prize_machine",
+      "name": "Wish Machine",
+      "px": 0.26,
+      "py": 0.57,
+      "pw": 0.13,
+      "ph": 0.2,
+      "action": "explore",
+      "prize": "machine",
+      "description": "A prize: the Wish Machine",
+      "interactionText": "The Wish Machine!",
+      "items": [],
+      "uses": []
+    }
+  ]
+}

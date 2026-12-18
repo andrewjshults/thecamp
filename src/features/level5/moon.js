@@ -158,7 +158,7 @@ function updateMoon() {
   const pos = moonPos();
   const dist = Math.hypot(player.x - pos.x, player.y - pos.y);
   const yourZone = moonSafeAt(player.x, player.y);
-  const hunting = moonCanHunt() && now >= moon.graceUntil && !yourZone && !doorOpening && !bossEngage;
+  const hunting = moonCanHunt() && now >= moon.graceUntil && !yourZone && !doorOpening && !bossEngage && !foesFriendly();
   if (moon.where === 'out' && now > moon.outUntil) moon.where = 'returning';
 
   let tx, ty, speed;   // speed: map px per 60fps frame (you walk at 4)
@@ -212,6 +212,7 @@ function updateMoon() {
 // `auto`: it caught you (with no sword, you lose straight away).
 function engageMoon(auto) {
   if (state !== GameState.PLAYING || bossEngage || doorOpening || foesOff()) return;
+  if (foesFriendly()) { if (!auto) kitchenToast('💖 The Moon is your friend now! It smiles and twinkles at you.'); return; }
   let noSword = false;
   if (swordRating <= 0 && !equipSpareSword()) {
     if (!auto) {

@@ -183,7 +183,7 @@ function stepMallow(m, now, k) {
   const dist = Math.hypot(player.x - pos.x, player.y - pos.y);
   const yourZone = safeZoneAt(player.x, player.y);
   const youSafe = !!yourZone;
-  const hunting = state === GameState.PLAYING && now >= mallows.graceUntil && !youSafe;
+  const hunting = state === GameState.PLAYING && now >= mallows.graceUntil && !youSafe && !foesFriendly();
   if (m.where === 'out' && now > m.outUntil) m.where = 'returning';
 
   let tx, ty, speed;   // speed: map px per 60fps frame (you walk at 4)
@@ -237,6 +237,7 @@ function stepMallow(m, now, k) {
 // catches you, you lose straight away.
 function engageMallow(m, auto) {
   if (state !== GameState.PLAYING || bossEngage || doorOpening || foesOff()) return;
+  if (foesFriendly()) { if (!auto) kitchenToast(`💖 ${m.def.name} is your friend now! It gives you a squishy hug.`); return; }
   let noSword = false;
   if (swordRating <= 0 && !equipSpareSword()) {
     if (!auto) {

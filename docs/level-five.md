@@ -10,7 +10,7 @@ here), `src/world/props/level5.js` (the new rooms' props) and
 Maps: `assets/camp_level5.json` + `assets/camp_level5.svg`, and its rooms
 `level5_safe_zone.json` (Bolt the robot, the codes), `level5_shop.json`
 (Charlie's Swords, Armor & Shields), `level5_palace.json` (the Moon's
-Palace, with the way to Level 6), `level5_boys_bathroom.json` and
+Palace, where the Prize Room appears), `level5_boys_bathroom.json` and
 `level5_girls_bathroom.json`.
 
 ## Getting there: the portal in the Slime Brick's throne room
@@ -229,15 +229,16 @@ together) the good bot wins 95% at level 21 and 87% at level 25; the
 "decent" bot 81% at level 21 (98% if it presses U), and 5% with a plain
 sword and nothing else. The 🌋 Lava Sword (1 swing in 5 lands, but one hit
 wins) does well against the Moon: you only miss 3 times in a row about half
-the time before landing one. This is the end of the game so far.
+the time before landing one. This is the end of the game: beat the Moon 5
+times (having opened every passage for real) and the Prize Room appears.
 
-## The Moon's Palace, and Level 6 (coming soon)
+## The Moon's Palace, and the Prize Room
 
 `level5_palace.json`: the Moon's crescent throne (the `moonThrone` prop), a
-starry window (`starrySky`), a box of Moon Cheese, a star lantern, and a
-swirly portal with a "LEVEL 6 · COMING SOON!" sign. Its hotspot has
-`"comingSoon": true` (see [level-four.md](level-four.md)): when Level 6 is
-built, give it a `passage` with a new `lock` instead.
+starry window (`starrySky`), a box of Moon Cheese and a star lantern. Where
+the Level 6 portal used to be, a little house lands out of the sky once you
+beat the game: the Prize Room (its hotspot, `prize_room`, has
+`"prizeRoomDoor": true`). See [prize-room.md](prize-room.md).
 
 ## Adventures
 

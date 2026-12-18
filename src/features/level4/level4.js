@@ -142,8 +142,9 @@ function drawHangingKeys() {
 registerMapLayer(51, () => drawHangingKeys());
 
 // ---------- Coming soon ----------
-// A hotspot with `"comingSoon": true` (the way to Level 6, in the Moon's
-// Palace) is where the next level will be: a swirly glow, and its pop-up says so.
+// A hotspot with `"comingSoon": true` is where the next level will be: a
+// swirly glow, and its pop-up says so. (None right now: the Moon's Palace had
+// one for Level 6 before the Prize Room took its place.)
 registerMapLayer(21, () => {
   for (const o of interactiveObjects) if (o.comingSoon) drawPassageGlow({ ...o, passage: { glow: o.glow || { x: 0.5, y: 0.55 } } });
 });

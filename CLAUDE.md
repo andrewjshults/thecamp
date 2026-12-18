@@ -89,19 +89,15 @@ script, the boss and its tuning, the adventures, the smoke test and the docs.
 - [The Second Camp: the cave's secret passage, the Marshmallow bosses](docs/level-two.md)
 - [Ember's Sword Shop: the five swords you can buy](docs/sword-shop.md)
 - [Exploration mode (E): no bosses, move between the levels](docs/exploration-mode.md)
-- [Exploration mode (E): no bosses, move between the levels](docs/exploration-mode.md)
 - [The Third Camp: the hole in the Marshmallows' lair, the poison moat, the Brick](docs/level-three.md)
 - [Armor and Shelly's Armor Shop: the four kinds you can buy](docs/armor-shop.md)
 - [The prize wheel after each adventure, and the fight charms you can win](docs/prize-wheel.md)
 - [Play time: the 15-minute limit, the break, the grown-up TOTP code, dev overrides](docs/playtime.md)
 - [The Fourth Camp: door codes, the Safe Zone, the Slime Brick, the throne key, Charlie's shop](docs/level-four.md)
-<<<<<<< Updated upstream
 - [The Fifth Camp: the lava river and hopping (J), the Moon and its freeze, shields, Bolt's codes](docs/level-five.md)
-- [The How to Play booklet and video (`guide/`), the start menu's video pop-up, remaking their pictures](docs/guide.md)
-=======
+- [The Prize Room: beating the game, the prizes on its shelves, the prize bag (P)](docs/prize-room.md)
 - [The first camp's look, and the magic crayon that swaps back to the hand drawing](docs/hand-drawn.md)
-- [The How to Play booklet and video (`guide/`), and remaking their pictures](docs/guide.md)
->>>>>>> Stashed changes
+- [The How to Play booklet and video (`guide/`), the start menu's video pop-up, remaking their pictures](docs/guide.md)
 
 Keep a feature's doc up to date when you change it: names of functions and
 constants in the docs are how the code is found.

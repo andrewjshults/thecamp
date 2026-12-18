@@ -71,7 +71,7 @@ function updateMapBoss() {
   const dist = Math.hypot(player.x - pos.x, player.y - pos.y);
   // In a multiplayer world it chases whichever camper is closest
   // (campers without a sword aren't worth chasing)
-  const chase = { x: player.x, y: player.y, dist: state === GameState.PLAYING && hasSword() && !foesOff() ? dist : Infinity };
+  const chase = { x: player.x, y: player.y, dist: state === GameState.PLAYING && hasSword() && !foesOff() && !foesFriendly() ? dist : Infinity };
   for (const rp of mpPlayersHere()) {
     const d = Math.hypot(rp.x - pos.x, rp.y - pos.y);
     if (!rp.fighting && rp.sword !== false && d < chase.dist) Object.assign(chase, { x: rp.x, y: rp.y, dist: d });
@@ -116,13 +116,14 @@ function updateMapBoss() {
   if (foesOff()) return;
   nearBoss = dist < 190 * k;
   // Caught you! (Not while it's heading home for a rest.)
-  if (mapBoss.where === 'out' && dist < 55 * k && !doorOpening) engageBoss(true);
+  if (mapBoss.where === 'out' && dist < 55 * k && !doorOpening && !foesFriendly()) engageBoss(true);
 }
 
 // The Blob yells something, then the fight view opens (see update())
 // `auto`: the Blob caught you (rather than you picking the fight)
 function engageBoss(auto) {
   if (state !== GameState.PLAYING || bossEngage || doorOpening || !bossCave() || foesOff()) return;
+  if (foesFriendly()) { if (!auto) kitchenToast('💖 The Blob is your friend now! It just wants a hug.'); return; }
   if (swordRating <= 0 && !equipSpareSword()) {
     if (!auto) swordNeededHint();     // no sword: the Blob leaves you alone
     return;

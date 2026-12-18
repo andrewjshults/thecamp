@@ -68,11 +68,13 @@ function resolveHit(f, att, def, who) {
   const away = def.x > att.x ? 1 : -1;
   const midX = (att.x + def.x) / 2;
   if (dist > reach) return;                                  // whiff
+  // Every swing of yours lands (registerPlayerSureHit: the Super Bubble)
+  const sure = who === 'player' && playerSureHit(f);
   // Back on its feet just in time? It might get its sword up
-  if (who !== 'boss' && !def.rolledBlock) bossMaybeBlock(f, now);
+  if (who !== 'boss' && !def.rolledBlock && !sure) bossMaybeBlock(f, now);
   def.rolledBlock = false;
   // Whoever's guarding: you, or your sidekick's sword up in front of you both
-  const ownBlock = def.act === 'block' && def.y === 0;
+  const ownBlock = !sure && def.act === 'block' && def.y === 0;
   const guard = ownBlock ? def : (who === 'boss' && sidekickGuarding(f) ? f.s : null);
   const guardY = guard === f.s ? SIDEKICK_LANE : 0;
   if (who === 'boss' && def.y > 70) {                        // jumped right over it
@@ -80,10 +82,10 @@ function resolveHit(f, att, def, who) {
     return;
   }
   // A strong enough sword can smash right through an armored wind-up
-  const smash = def.act === 'windup' && def.armor && sw.pierce > 0 && Math.random() < sw.pierce;
+  const smash = !sure && def.act === 'windup' && def.armor && sw.pierce > 0 && Math.random() < sw.pierce;
   if (smash) {
     fightPop(f, 'SMASH! 💥', def.x - away * 40, 300, '#FFD54F', 1);
-  } else if (def.act === 'windup' && def.armor) {        // counter-attacks can't be stopped
+  } else if (!sure && def.act === 'windup' && def.armor) {        // counter-attacks can't be stopped
     if (who === 'player') wearSword(f, SWORD_HIT_WEAR);  // sword on sword (the sidekick has their own)
     f.sparks.push({ x: def.x - away * 70, y: 140, color: '#90CAF9', start: now });
     fightPop(f, 'CLANG!', def.x - away * 40, 230, '#90CAF9', 0.9);
@@ -110,7 +112,7 @@ function resolveHit(f, att, def, who) {
     return;
   }
   // A swing only lands if the swinger is strong enough — otherwise it gets dodged
-  if (!broke && Math.random() > swingOdds(att, who)) {
+  if (!broke && !sure && Math.random() > swingOdds(att, who)) {
     def.pushV = 380 * away;
     if (who !== 'boss') {
       fightPop(f, pickOne(['DODGED!', 'TOO WEAK!', 'WIGGLED AWAY!']), def.x, 250, '#B3E5FC', 0.9);

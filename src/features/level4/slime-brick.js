@@ -148,7 +148,7 @@ function updateSlime() {
   const pos = slimePos();
   const dist = Math.hypot(player.x - pos.x, player.y - pos.y);
   const yourZone = slimeSafeAt(player.x, player.y);
-  const hunting = slimeCanHunt() && now >= slime.graceUntil && !yourZone && !doorOpening && !bossEngage;
+  const hunting = slimeCanHunt() && now >= slime.graceUntil && !yourZone && !doorOpening && !bossEngage && !foesFriendly();
   if (slime.where === 'out' && now > slime.outUntil) slime.where = 'returning';
 
   let tx, ty, speed;   // speed: map px per 60fps frame (you walk at 4)
@@ -202,6 +202,7 @@ function updateSlime() {
 // `auto`: it caught you (with no sword, you lose straight away).
 function engageSlime(auto) {
   if (state !== GameState.PLAYING || bossEngage || doorOpening || foesOff()) return;
+  if (foesFriendly()) { if (!auto) kitchenToast('💖 The Slime Brick is your friend now! It gives you a slimy hug. Eww... nice!'); return; }
   let noSword = false;
   if (swordRating <= 0 && !equipSpareSword()) {
     if (!auto) {

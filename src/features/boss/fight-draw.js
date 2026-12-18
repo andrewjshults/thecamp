@@ -627,7 +627,7 @@ function drawFightOverlay(v, f, now) {
     ctx.lineWidth = 4;
     ctx.strokeStyle = '#FFD54F';
     ctx.stroke();
-    const title = r.won ? 'YOU WIN! 🏆' : r.fled ? 'YOU RAN AWAY! 💨' : `${bossName().toUpperCase()} WINS!`;
+    const title = r.title ? r.title : r.won ? 'YOU WIN! 🏆' : r.fled ? 'YOU RAN AWAY! 💨' : `${bossName().toUpperCase()} WINS!`;
     bigText(title, W / 2, py + 46, Math.min(40, pw / 11), '#FFEB3B');
     ctx.textAlign = 'center';
     ctx.font = `${fs}px "Comic Sans MS", cursive`;

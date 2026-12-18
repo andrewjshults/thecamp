@@ -67,6 +67,14 @@ function actionKeyLabel() {
   return isTouchDevice() ? '[ TAP ]' : '[ SPACE ]';
 }
 
+// registerHotspotShown(fn): fn(def) returns false to leave a hotspot of the
+// map JSON out for now (the Prize Room's door before you've earned it, a prize
+// you've already taken). Not in dev mode, which edits every hotspot. Call
+// recalcInteractiveObjects() when the answer changes.
+const HOTSPOT_SHOWN = [];
+function registerHotspotShown(fn) { HOTSPOT_SHOWN.push(fn); }
+function hotspotShown(def) { return HOTSPOT_SHOWN.every(fn => fn(def) !== false); }
+
 // --- Map pictures ---
 // Which picture a map is drawn from: the first `fn(config)` that returns a
 // path wins, else the map's own `image` (the hand-drawn look, hand-drawn.js)
@@ -139,6 +147,13 @@ function mapPeopleExtras() {
 const FOES_OFF = [];
 function registerFoesOff(isOff) { FOES_OFF.push(isOff); }
 function foesOff() { return FOES_OFF.some(isOff => isOff()); }
+// registerFoesFriendly(isFriendly): isFriendly() returns true while the
+// bosses here are your friends (the Prize Room's Friendship Orb): they still
+// wander about, but don't chase or catch you, and Space next to one doesn't
+// pick a fight. Each foe checks foesFriendly().
+const FOES_FRIENDLY = [];
+function registerFoesFriendly(isFriendly) { FOES_FRIENDLY.push(isFriendly); }
+function foesFriendly() { return FOES_FRIENDLY.some(isFriendly => isFriendly()); }
 
 // registerLevelsOpen(isOpen): isOpen() returns true while every level counts
 // as unlocked, whatever passages you've opened (exploration mode). See
@@ -161,6 +176,11 @@ const PLAYER_GUARD_BONUSES = [];
 function registerPlayerGuardBonus(fn) { PLAYER_GUARD_BONUSES.push(fn); }
 function playerGuardBonus(f) { return PLAYER_GUARD_BONUSES.reduce((sum, fn) => sum + (fn(f) || 0), 0); }
 function playerHitGuarded(f, now) { return PLAYER_HIT_GUARDS.some(fn => fn(f, now)); }
+//   registerPlayerSureHit(fn): fn(fight) returns true while every swing of
+//     yours lands: the boss can't block, dodge or CLANG it (the Super Bubble).
+const PLAYER_SURE_HITS = [];
+function registerPlayerSureHit(fn) { PLAYER_SURE_HITS.push(fn); }
+function playerSureHit(f) { return PLAYER_SURE_HITS.some(fn => fn(f)); }
 function registerFightLayer(z, draw) { addByZ(FIGHT_LAYERS, z, draw); }
 function drawFightLayers(v, f, now, from, to) {
   for (const l of FIGHT_LAYERS) if (l.z >= from && l.z < to) l.fn(v, f, now);
@@ -202,7 +222,8 @@ function registerSceneProps(props) {
 //   'fightBlocked'  a swing just met a block (resolveHit): ({ f, guard, att,
 //                   who, held }); guard is who blocked, held false if it broke
 //   'fightOver'     a boss fight just ended, before the result shows:
-//                   ({ foe, won, fled, level, res }); res.lines can be added to
+//                   ({ foe, won, fled, level, res }); res.lines can be added to,
+//                   and res.title replaces "YOU WIN!" (the Friendship Orb)
 //   'adventureDone' an item was just used at a hotspot for the first time (a
 //                   new journal entry, useItem): (entry), in completedUses
 const GAME_EVENT_LISTENERS = Object.create(null);

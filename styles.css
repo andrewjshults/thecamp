@@ -341,6 +341,38 @@ canvas {
 #shieldKinds .shopPrice { color: #FFF59D; white-space: nowrap; }
 #shieldKinds button.tooPricey { background: #78909c; }
 
+/* --- The Prize Room's pop-up: picking a prize, your prize bag, the Wish Machine --- */
+#prizeModal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.45);
+  font-family: 'Comic Sans MS', 'Chalkboard SE', cursive;
+}
+#prizeModal[hidden] { display: none !important; }
+#prizeModal .menuPanel { max-height: 94vh; overflow-y: auto; max-width: 640px; }
+#prizeModal h2 { font-size: 28px; color: #FFD54F; }
+#prizeModal h3 { font-size: 24px; color: #FFF59D; margin: 0; }
+#prizeModal h4 { font-size: 16px; color: #FFCC80; margin: 6px 0 0; text-align: left; }
+#prizeSays { font-size: 17px; color: #FFF8E1; min-height: 24px; }
+#prizeList { display: flex; flex-direction: column; gap: 8px; }
+.prizeBig { font-size: 84px; line-height: 1.1; animation: bankBob 1.6s ease-in-out infinite; }
+.prizeAbout { font-size: 16px; color: #FFECB3; }
+.prizeRow { display: flex; align-items: center; gap: 10px; text-align: left; background: rgba(0, 0, 0, 0.2); border-radius: 12px; padding: 6px 10px; }
+.prizeEmoji { font-size: 36px; flex: none; }
+.prizeInfo { flex: 1; display: flex; flex-direction: column; }
+.prizeInfo small { color: #D7CCC8; font-size: 13px; }
+.prizeActs { flex: none; }
+#prizeModal .prizeActs button { font-size: 15px; padding: 8px 12px; }
+.prizeGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+#prizeModal .prizeGrid button { font-size: 14px; padding: 8px 6px; text-align: left; }
+.prizeCodes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; text-align: left; font-size: 16px; }
+.prizeCodes b { color: #FFD54F; letter-spacing: 2px; }
+@media (max-width: 560px) { .prizeCodes { grid-template-columns: 1fr; } }
+
 /* --- Play time: the break screen, the grown-up code, more time --- */
 #playtimeModal {
   position: fixed;
