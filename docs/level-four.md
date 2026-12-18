@@ -85,8 +85,19 @@ fight.
 
 **Each camper has their own codes** (`doorCodes`, saved per camper; in
 multiplayer per world + camper): 3 characters from `CODE_CHARS` (no 0/O or
-1/I/L), made up the first time they're needed (`codeFor`). The same camper
-keeps the same codes, so they can be written down.
+1/I/L), made up the first time they're needed (`codeFor`).
+
+**New codes every time you come to the level.** The codes belong to the
+level they were made on (`doorCodesLevel`, saved with them). When you arrive
+on a map of another level (going up the trapdoor or through the portal,
+walking back down, being sent back after losing, the lava...), they're
+forgotten, so the next time you need one it's a new random code and you have
+to ask the code finder again. This covers the Fifth Camp's codes too. Rooms
+with doors from more than one level (the bank, the castle, the throne room)
+don't count as any level, so popping into the bank and back keeps the codes;
+resuming a save on the same level keeps them as well. The levels come from
+`mapLevels` (`codeLevels()` works them out once, on `playStart`); the check is
+a `mapArrive` listener in `codes.js`.
 
 **Getting the codes:** the Safe Zone's code finder. The `code_finder`
 hotspot has a `codeKeeper` object:
