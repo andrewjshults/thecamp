@@ -1114,6 +1114,16 @@ async function prizeRoom(tab) {
   check(await tab.ev('prizes.picks') === 0, 'a Moon win with the Friendship Orb shouldn\'t give a pick');
   await tab.key(' ');
   await tab.until('state === GameState.PLAYING');
+  // The cheat code: P five times (the first opens the bag), then R five times.
+  // It doesn't open the room for good (no house in the palace)
+  const turn = await tab.ev('prizes.open = false; player.rotation');
+  for (const k of 'pppppRRRRR') await tab.key(k);
+  await onMap(ROOM, 'the Prize Room cheat code');
+  await tab.run(300);
+  await tab.shot('prize-cheat');
+  const cheat = await tab.ev(`({ picks: prizes.picks, open: prizes.open, turn: player.rotation, bag: !prizeModalEl.hidden })`);
+  tab.note({ step: 'prize-cheat', cheat });
+  check(cheat.picks === 1 && !cheat.open && cheat.turn === turn && !cheat.bag, `the cheat code: ${JSON.stringify(cheat)}`);
   await tab.ev(`prizes = freshPrizes(); bossWins = 0; mallowWins = 0; brickWins = 0; slimeWins = 0; moonWins = 0; level2Open = false; level3Open = false;
     level4Open = false; level5Open = false; backpack = []; swordKind = 'plain'; swordRating = 100; armorKind = null; armorRating = 0;
     slime.restUntil = 0; moon.restUntil = 0; recalcInteractiveObjects(); writeSave()`);
